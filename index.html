@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CHIẾN DỊCH: GIẢI MÃ HÒM PHIẾU TƯƠNG LAI</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Be Vietnam Pro & Inter for crisp Vietnamese rendering -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            sage: {
+              DEFAULT: '#5D7B6F',
+              dark: '#465F55',
+              light: '#7B9A8D',
+            },
+            mint: {
+              DEFAULT: '#B0D4B8',
+              soft: '#DCECE0',
+              pale: '#EAF3EC',
+            },
+            canvas: '#F4F7F5',
+            ink: '#1F2E28',
+            correct: '#2E7D32',
+            wrong: '#C62828',
+            gold: '#D4A017',
+          },
+          fontFamily: {
+            sans: ['"Be Vietnam Pro"', 'Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Base & Custom Animations */
+    body {
+      background-color: #F4F7F5;
+      color: #1F2E28;
+      font-family: 'Be Vietnam Pro', 'Inter', sans-serif;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(176, 212, 184, 0.35) 0%, transparent 38%),
+        radial-gradient(circle at 88% 85%, rgba(93, 123, 111, 0.16) 0%, transparent 40%);
+      min-height: 100vh;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      70% { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes bossShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px) rotate(-1deg); }
+      40% { transform: translateX(8px) rotate(1deg); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(212, 160, 23, 0.45); }
+      50% { box-shadow: 0 0 0 10px rgba(212, 160, 23, 0); }
+    }
+
+    .animate-fade-up {
+      animation: fadeSlideUp 0.38s ease-out forwards;
+    }
+
+    .animate-pop {
+      animation: popIn 0.35s ease-out forwards;
+    }
+
+    .animate-boss-hit {
+      animation: bossShake 0.45s ease-in-out;
+    }
+
+    .animate-gold-pulse {
+      animation: pulseGlow 1.8s infinite;
+    }
+
+    /* Option Button Styling */
+    .option-btn {
+      transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    .option-btn:not(:disabled):hover {
+      transform: translateY(-2px);
+      border-color: #5D7B6F;
+      background-color: #EAF3EC;
+      box-shadow: 0 6px 16px -4px rgba(93, 123, 111, 0.2);
+    }
+
+    .option-btn:not(:disabled):active {
+      transform: translateY(0);
+    }
+
+    /* Custom Scrollbar for Review List */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #EAF3EC;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #5D7B6F;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-mint selection:text-ink">
+
+  <!-- Top Utility Bar -->
+  <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-mint/60 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-sage text-white flex items-center justify-center shadow-sm font-bold text-lg">
+          🗳️
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-ink leading-tight">
+            GIẢI MÃ HÒM PHIẾU TƯƠNG LAI
+          </h1>
+          <p class="text-[11px] sm:text-xs text-sage font-medium">
+            Thực thi Dân chủ Xã hội Chủ nghĩa ở Việt Nam
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Sound Toggle -->
+        <button id="btn-sound" type="button" onclick="toggleSound()"
+          class="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-mint bg-mint-pale/70 hover:bg-mint-soft text-ink text-xs sm:text-sm font-semibold transition"
+          title="Bật/Tắt âm thanh">
+          <span id="sound-icon">🔊</span>
+          <span class="hidden sm:inline" id="sound-label">Âm thanh: Bật</span>
+        </button>
+
+        <!-- Home / Reset Button (visible during quiz) -->
+        <button id="btn-home" type="button" onclick="showConfirmHome()"
+          class="hidden items-center gap-1 px-3 py-2 rounded-xl border border-sage/30 bg-white hover:bg-canvas text-sage text-xs sm:text-sm font-semibold transition">
+          <span>↩️</span>
+          <span class="hidden sm:inline">Trang chủ</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-5xl mx-auto px-4 py-6 sm:py-8">
+
+    <!-- ==================== 1. WELCOME SCREEN ==================== -->
+    <section id="screen-welcome" class="animate-fade-up">
+      <div class="bg-white rounded-3xl shadow-lg border border-mint/70 overflow-hidden">
+        <!-- Hero Banner -->
+        <div class="bg-gradient-to-br from-sage via-sage to-sage-dark text-white p-6 sm:p-10 relative overflow-hidden">
+          <div class="absolute -right-10 -top-10 w-48 h-48 rounded-full bg-mint/15 blur-xl pointer-events-none"></div>
+          <div class="absolute right-12 bottom-4 text-7xl opacity-15 select-none pointer-events-none">🏛️</div>
+
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 border border-white/25 text-xs sm:text-sm font-semibold mb-4">
+            <span class="text-gold">★</span>
+            <span>CHƯƠNG 4 • CHỦ NGHĨA XÃ HỘI KHOA HỌC</span>
+          </div>
+
+          <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight mb-3">
+            CHIẾN DỊCH: GIẢI MÃ HÒM PHIẾU TƯƠNG LAI
+          </h2>
+          <p class="text-mint-pale text-sm sm:text-base max-w-2xl leading-relaxed">
+            Hệ thống quản trị <strong>Hòm phiếu Dân chủ</strong> đang bị khóa bởi 3 tầng bảo mật và bị đe dọa bởi Boss <em>"Quan liêu & Lợi ích nhóm"</em>.
+            Hãy nhập vai <strong>Đội Đặc nhiệm Công dân</strong>, vượt qua 15 câu hỏi trắc nghiệm qua 3 vòng để mở khóa toàn bộ hệ thống!
+          </p>
+        </div>
+
+        <!-- Body Info -->
+        <div class="p-6 sm:p-8 space-y-6">
+          <!-- 3 Rounds Overview -->
+          <div>
+            <h3 class="text-sm font-bold uppercase tracking-wider text-sage mb-3 flex items-center gap-2">
+              <span>🔐</span> Lộ trình 3 Tầng Khóa (15 Câu hỏi)
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+              <div class="p-4 rounded-2xl bg-canvas border border-mint/80">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-mint-soft text-sage-dark">VÒNG 1</span>
+                  <span class="text-xs font-bold text-gold">+100đ / câu</span>
+                </div>
+                <h4 class="font-bold text-ink text-sm sm:text-base">Khởi nguồn & Nền tảng</h4>
+                <p class="text-xs text-ink/70 mt-1">Câu 1 – 5 • Xác minh lịch sử, cơ chế và mục tiêu nền dân chủ XHCN.</p>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-canvas border border-mint/80">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-mint-soft text-sage-dark">VÒNG 2</span>
+                  <span class="text-xs font-bold text-gold">+200đ / câu</span>
+                </div>
+                <h4 class="font-bold text-ink text-sm sm:text-base">Trạm Kiểm soát Quyền lực</h4>
+                <p class="text-xs text-ink/70 mt-1">Câu 6 – 10 • Nhà nước pháp quyền XHCN và nguyên tắc kiểm soát quyền lực.</p>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-canvas border border-sage/40">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-sage text-white">VÒNG 3 • BOSS</span>
+                  <span class="text-xs font-bold text-gold">+300đ / câu</span>
+                </div>
+                <h4 class="font-bold text-ink text-sm sm:text-base">Đấu Boss Quan liêu</h4>
+                <p class="text-xs text-ink/70 mt-1">Câu 11 – 15 • Nhận diện hạn chế & kích hoạt giải pháp hạ gục Boss.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3 Special Cards Overview -->
+          <div>
+            <h3 class="text-sm font-bold uppercase tracking-wider text-sage mb-3 flex items-center gap-2">
+              <span>🃏</span> 3 Thẻ Đặc Quyền (Mỗi thẻ dùng 1 lần/lượt)
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+              <div class="p-3.5 rounded-2xl bg-mint-pale/60 border border-mint flex items-start gap-3">
+                <div class="text-2xl shrink-0">⚖️</div>
+                <div>
+                  <h4 class="font-bold text-sm text-ink">Thượng tôn pháp luật</h4>
+                  <p class="text-xs text-ink/75 mt-0.5">Loại bỏ 2 phương án sai (50/50) của câu hỏi hiện tại.</p>
+                </div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-mint-pale/60 border border-mint flex items-start gap-3">
+                <div class="text-2xl shrink-0">🗳️</div>
+                <div>
+                  <h4 class="font-bold text-sm text-ink">Trưng cầu ý dân</h4>
+                  <p class="text-xs text-ink/75 mt-0.5">Hiển thị biểu đồ % ý kiến tham khảo từ khán giả.</p>
+                </div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-mint-pale/60 border border-mint flex items-start gap-3">
+                <div class="text-2xl shrink-0">🔍</div>
+                <div>
+                  <h4 class="font-bold text-sm text-ink">Giám sát tối cao (x2)</h4>
+                  <p class="text-xs text-ink/75 mt-0.5">Nhân đôi điểm nếu đúng; trừ 50% điểm gốc nếu trả lời sai.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Start Action -->
+          <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-mint/60">
+            <label class="flex items-center gap-2.5 cursor-pointer select-none text-sm text-ink/85 font-medium">
+              <input id="chk-shuffle-start" type="checkbox" class="w-4 h-4 accent-sage rounded cursor-pointer" />
+              <span>Xáo trộn thứ tự 15 câu hỏi (Chế độ ôn tập ngẫu nhiên)</span>
+            </label>
+
+            <button type="button" onclick="startGame()"
+              class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-sage hover:bg-sage-dark text-white font-extrabold text-base sm:text-lg shadow-md hover:shadow-lg transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
+              <span>🚀</span>
+              <span>BẮT ĐẦU CHIẾN DỊCH</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. QUIZ GAME SCREEN ==================== -->
+    <section id="screen-quiz" class="hidden space-y-4 animate-fade-up">
+
+      <!-- Top HUD: Locks, Score, Streak, Timer -->
+      <div class="bg-white rounded-2xl shadow-sm border border-mint/80 p-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <!-- 3 Locks Status -->
+          <div class="flex items-center gap-2">
+            <div id="lock-1" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition">
+              <span class="lock-icon">🔒</span>
+              <span>Vòng 1</span>
+            </div>
+            <div class="w-3 h-0.5 bg-mint rounded"></div>
+            <div id="lock-2" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition">
+              <span class="lock-icon">🔒</span>
+              <span>Vòng 2</span>
+            </div>
+            <div class="w-3 h-0.5 bg-mint rounded"></div>
+            <div id="lock-3" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition">
+              <span class="lock-icon">🔒</span>
+              <span>Boss</span>
+            </div>
+          </div>
+
+          <!-- Score & Streak -->
+          <div class="flex items-center gap-2.5">
+            <div id="streak-badge" class="hidden items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-50 border border-gold/40 text-amber-800 text-xs font-bold">
+              <span>🔥</span>
+              <span id="streak-text">Chuỗi 0</span>
+            </div>
+            <div class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-sage text-white text-sm font-extrabold shadow-sm">
+              <span class="text-gold">★</span>
+              <span id="score-display">0</span>
+              <span class="text-xs font-medium text-mint-pale">điểm</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Progress Bar & Timer Row -->
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+          <div class="flex-1">
+            <div class="flex justify-between text-xs font-semibold text-sage mb-1">
+              <span id="round-title-label">Vòng 1: Khởi nguồn & Nền tảng</span>
+              <span id="question-counter">Câu 1 / 15</span>
+            </div>
+            <div class="w-full h-2.5 bg-mint-pale rounded-full overflow-hidden">
+              <div id="progress-bar" class="h-full bg-sage rounded-full transition-all duration-300" style="width: 6.6%"></div>
+            </div>
+          </div>
+
+          <!-- Timer + Pause -->
+          <div class="flex items-center gap-2 shrink-0">
+            <div id="timer-box" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-canvas border border-mint font-bold text-sm text-ink min-w-[82px] justify-center">
+              <span>⏱️</span>
+              <span id="timer-display">30s</span>
+            </div>
+            <button id="btn-pause" type="button" onclick="togglePause()"
+              class="px-3 py-1.5 rounded-xl border border-sage/30 bg-white hover:bg-mint-pale text-sage text-xs font-bold transition"
+              title="Tạm dừng / Tiếp tục đồng hồ">
+              ⏸️ Tạm dừng
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOSS HP BAR (Only visible in Round 3) -->
+      <div id="boss-panel" class="hidden bg-gradient-to-r from-[#2D3B35] to-[#3E4F47] text-white rounded-2xl p-4 shadow-md border border-sage-light/40">
+        <div class="flex items-center justify-between gap-3 mb-2">
+          <div class="flex items-center gap-2.5">
+            <span class="text-2xl">👾</span>
+            <div>
+              <div class="text-xs uppercase tracking-wider text-mint font-bold">Trận chiến cuối cùng • Vòng 3</div>
+              <div class="text-sm sm:text-base font-extrabold">BOSS: QUAN LIÊU & LỢI ÍCH NHÓM</div>
+            </div>
+          </div>
+          <div class="text-right">
+            <span id="boss-hp-text" class="text-sm sm:text-base font-extrabold text-amber-300">100% HP</span>
+          </div>
+        </div>
+        <div class="w-full h-3.5 bg-black/35 rounded-full overflow-hidden p-0.5">
+          <div id="boss-hp-bar" class="h-full bg-gradient-to-r from-red-500 via-amber-500 to-gold rounded-full transition-all duration-500" style="width: 100%"></div>
+        </div>
+      </div>
+
+      <!-- Special Cards Bar -->
+      <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+        <button id="card-5050" type="button" onclick="useCard5050()"
+          class="p-2.5 sm:p-3 rounded-2xl bg-white border border-mint hover:border-sage hover:bg-mint-pale/60 transition flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 text-center shadow-sm">
+          <span class="text-lg sm:text-xl">⚖️</span>
+          <div class="leading-tight">
+            <div class="text-xs sm:text-sm font-bold text-ink">Thượng tôn PL</div>
+            <div class="text-[10px] sm:text-xs text-sage font-medium">50 / 50</div>
+          </div>
+        </button>
+
+        <button id="card-poll" type="button" onclick="useCardPoll()"
+          class="p-2.5 sm:p-3 rounded-2xl bg-white border border-mint hover:border-sage hover:bg-mint-pale/60 transition flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 text-center shadow-sm">
+          <span class="text-lg sm:text-xl">🗳️</span>
+          <div class="leading-tight">
+            <div class="text-xs sm:text-sm font-bold text-ink">Trưng cầu ý dân</div>
+            <div class="text-[10px] sm:text-xs text-sage font-medium">Hỏi khán giả</div>
+          </div>
+        </button>
+
+        <button id="card-x2" type="button" onclick="useCardX2()"
+          class="p-2.5 sm:p-3 rounded-2xl bg-white border border-mint hover:border-sage hover:bg-mint-pale/60 transition flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 text-center shadow-sm">
+          <span class="text-lg sm:text-xl">🔍</span>
+          <div class="leading-tight">
+            <div class="text-xs sm:text-sm font-bold text-ink">Giám sát tối cao</div>
+            <div class="text-[10px] sm:text-xs text-gold font-bold">x2 Điểm</div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Audience Poll Chart (Hidden until used) -->
+      <div id="poll-container" class="hidden bg-white rounded-2xl border border-sage/40 p-4 shadow-sm animate-pop">
+        <div class="flex items-center justify-between mb-3">
+          <h4 class="text-xs sm:text-sm font-bold text-sage flex items-center gap-1.5">
+            <span>📊</span> Kết quả Trưng cầu ý dân (Khán giả)
+          </h4>
+          <span class="text-[11px] text-ink/60">Tham khảo trực tuyến</span>
+        </div>
+        <div id="poll-bars" class="grid grid-cols-4 gap-3 items-end h-28 pt-2">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Question Card -->
+      <div class="bg-white rounded-3xl shadow-md border border-mint/80 p-5 sm:p-8 relative">
+        <!-- Pause Overlay -->
+        <div id="pause-overlay" class="hidden absolute inset-0 z-20 bg-white/95 backdrop-blur-sm rounded-3xl flex flex-col items-center justify-center p-6 text-center">
+          <div class="text-4xl mb-2">⏸️</div>
+          <h3 class="text-xl font-extrabold text-ink mb-1">Chiến dịch đang tạm dừng</h3>
+          <p class="text-sm text-ink/70 mb-5">Bạn có thể thảo luận hoặc giảng giải trên lớp trước khi tiếp tục.</p>
+          <button type="button" onclick="togglePause()"
+            class="px-6 py-3 rounded-2xl bg-sage hover:bg-sage-dark text-white font-bold shadow transition">
+            ▶️ Tiếp tục làm bài
+          </button>
+        </div>
+
+        <!-- Question Header Meta -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <span id="q-points-badge" class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-mint-pale text-sage-dark text-xs font-bold">
+            +100 điểm
+          </span>
+          <span id="x2-active-badge" class="hidden items-center gap-1 px-3 py-1 rounded-full bg-amber-100 border border-gold text-amber-900 text-xs font-extrabold animate-gold-pulse">
+            🔍 Đang kích hoạt x2 Điểm!
+          </span>
+        </div>
+
+        <!-- Question Text -->
+        <h3 id="question-text" class="text-lg sm:text-2xl font-bold text-ink leading-snug mb-6">
+          <!-- Question content -->
+        </h3>
+
+        <!-- Options Grid -->
+        <div id="options-grid" class="grid grid-cols-1 gap-3">
+          <!-- Options injected by JS -->
+        </div>
+
+        <!-- Feedback & Explanation Box -->
+        <div id="feedback-box" class="hidden mt-6 p-4 sm:p-5 rounded-2xl border animate-fade-up">
+          <div class="flex items-start gap-3">
+            <div id="feedback-icon" class="text-2xl shrink-0">✅</div>
+            <div class="flex-1">
+              <div id="feedback-title" class="font-extrabold text-base mb-1">Chính xác!</div>
+              <p id="feedback-explanation" class="text-sm leading-relaxed text-ink/90"></p>
+            </div>
+          </div>
+          <div class="mt-4 flex justify-end">
+            <button id="btn-next" type="button" onclick="nextQuestion()"
+              class="px-6 py-3 rounded-xl bg-sage hover:bg-sage-dark text-white font-bold text-sm sm:text-base shadow transition flex items-center gap-2">
+              <span id="btn-next-text">Câu tiếp theo</span>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. RESULT SCREEN ==================== -->
+    <section id="screen-result" class="hidden space-y-6 animate-fade-up">
+      <div class="bg-white rounded-3xl shadow-lg border border-mint/80 overflow-hidden">
+        <!-- Result Header -->
+        <div class="bg-gradient-to-br from-sage to-sage-dark text-white p-6 sm:p-10 text-center relative">
+          <div id="result-trophy" class="text-6xl mb-3">🏆</div>
+          <div class="inline-block px-4 py-1 rounded-full bg-white/15 border border-white/25 text-xs font-bold tracking-wider uppercase mb-2">
+            CHIẾN DỊCH HOÀN TẤT
+          </div>
+          <h2 id="result-rank" class="text-2xl sm:text-4xl font-extrabold text-amber-300 mb-2">
+            Công dân Xuất sắc
+          </h2>
+          <p id="result-subtitle" class="text-sm sm:text-base text-mint-pale max-w-xl mx-auto">
+            Bạn đã giải mã thành công Hòm phiếu Tương lai và bảo vệ vững chắc nền dân chủ!
+          </p>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="p-6 sm:p-8">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
+            <div class="p-4 rounded-2xl bg-canvas border border-mint text-center">
+              <div class="text-xs font-semibold text-sage uppercase">Tổng điểm</div>
+              <div id="res-score" class="text-2xl sm:text-3xl font-extrabold text-gold mt-1">0</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-canvas border border-mint text-center">
+              <div class="text-xs font-semibold text-sage uppercase">Số câu đúng</div>
+              <div id="res-correct" class="text-2xl sm:text-3xl font-extrabold text-correct mt-1">0/15</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-canvas border border-mint text-center">
+              <div class="text-xs font-semibold text-sage uppercase">Độ chính xác</div>
+              <div id="res-accuracy" class="text-2xl sm:text-3xl font-extrabold text-ink mt-1">0%</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-canvas border border-mint text-center">
+              <div class="text-xs font-semibold text-sage uppercase">Chuỗi tốt nhất</div>
+              <div id="res-streak" class="text-2xl sm:text-3xl font-extrabold text-sage mt-1">0 🔥</div>
+            </div>
+          </div>
+
+          <!-- Replay Actions -->
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pb-6 border-b border-mint/70">
+            <button type="button" onclick="replayGame(false)"
+              class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-sage hover:bg-sage-dark text-white font-bold shadow transition flex items-center justify-center gap-2">
+              <span>🔄</span> Chơi lại theo 3 vòng
+            </button>
+            <button type="button" onclick="replayGame(true)"
+              class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-mint-pale hover:bg-mint-soft text-sage-dark border border-mint font-bold transition flex items-center justify-center gap-2">
+              <span>🔀</span> Chơi lại (Xáo trộn câu hỏi)
+            </button>
+          </div>
+
+          <!-- Review Answers Section -->
+          <div class="mt-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <h3 class="text-base sm:text-lg font-extrabold text-ink flex items-center gap-2">
+                <span>📋</span> Xem lại đáp án & Giải thích
+              </h3>
+              <div class="flex items-center gap-2 bg-canvas p-1 rounded-xl border border-mint">
+                <button id="filter-all" type="button" onclick="renderReview('all')"
+                  class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-sage text-white transition">
+                  Tất cả (15)
+                </button>
+                <button id="filter-wrong" type="button" onclick="renderReview('wrong')"
+                  class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-ink/75 hover:text-ink transition">
+                  Câu làm sai (<span id="wrong-count-label">0</span>)
+                </button>
+              </div>
+            </div>
+
+            <div id="review-list" class="space-y-3 max-h-[520px] overflow-y-auto pr-1">
+              <!-- Review items injected dynamically -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Round Transition Modal -->
+  <div id="modal-round" class="hidden fixed inset-0 z-50 bg-ink/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl border border-mint animate-pop">
+      <div id="modal-round-icon" class="text-5xl mb-3">🔓</div>
+      <div id="modal-round-badge" class="inline-block px-3 py-1 rounded-full bg-mint-pale text-sage-dark text-xs font-extrabold uppercase mb-2">
+        MỞ KHÓA THÀNH CÔNG
+      </div>
+      <h3 id="modal-round-title" class="text-xl sm:text-2xl font-extrabold text-ink mb-2">
+        Tiến vào Vòng 2!
+      </h3>
+      <p id="modal-round-desc" class="text-sm text-ink/75 leading-relaxed mb-6">
+        <!-- Description -->
+      </p>
+      <button type="button" onclick="closeRoundModal()"
+        class="w-full py-3.5 rounded-2xl bg-sage hover:bg-sage-dark text-white font-extrabold text-base shadow transition">
+        Tiếp tục chiến dịch →
+      </button>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Home Modal (No browser confirm()) -->
+  <div id="modal-home" class="hidden fixed inset-0 z-50 bg-ink/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border border-mint animate-pop">
+      <div class="text-4xl mb-2">🏠</div>
+      <h3 class="text-lg font-extrabold text-ink mb-1.5">Quay về trang chủ?</h3>
+      <p class="text-sm text-ink/70 mb-5">Tiến trình lượt chơi hiện tại sẽ không được lưu lại.</p>
+      <div class="flex gap-2.5">
+        <button type="button" onclick="closeConfirmHome()"
+          class="flex-1 py-2.5 rounded-xl border border-mint bg-canvas hover:bg-mint-pale text-ink font-bold text-sm transition">
+          Ở lại
+        </button>
+        <button type="button" onclick="goHome()"
+          class="flex-1 py-2.5 rounded-xl bg-sage hover:bg-sage-dark text-white font-bold text-sm transition">
+          Về trang chủ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. QUESTION BANK (EXACT 15 QUESTIONS, 3 ROUNDS)
+     * =========================================================================
+     */
+    const BASE_QUESTIONS = [
+      // VÒNG 1 (Câu 1–5)
+      {
+        id: 1,
+        round: 1,
+        question: 'Nền dân chủ xã hội chủ nghĩa ở Việt Nam chính thức được xác lập từ thời điểm nào?',
+        options: [
+          'Sau khi thành lập Đảng Cộng sản Việt Nam (năm 1930)',
+          'Sau Cách mạng tháng Tám năm 1945',
+          'Sau khi thống nhất đất nước (năm 1975)',
+          'Sau Đại hội VI của Đảng (năm 1986)'
+        ],
+        correct: 1, // B
+        explanation: 'Nền dân chủ XHCN ở Việt Nam được xác lập từ sau thắng lợi của Cách mạng tháng Tám năm 1945.'
+      },
+      {
+        id: 2,
+        round: 1,
+        question: 'Cơ chế thực hiện dân chủ xã hội chủ nghĩa ở Việt Nam bao gồm những hình thức nào?',
+        options: [
+          'Dân chủ tự phát và dân chủ tự giác',
+          'Dân chủ hành chính và dân chủ dân sự',
+          'Dân chủ trực tiếp và dân chủ gián tiếp',
+          'Dân chủ tập trung và dân chủ phân quyền'
+        ],
+        correct: 2, // C
+        explanation: 'Cơ chế thực hiện dân chủ ở Việt Nam kết hợp hai hình thức là dân chủ trực tiếp và dân chủ gián tiếp (đại diện).'
+      },
+      {
+        id: 3,
+        round: 1,
+        question: 'Thiết chế thực hiện dân chủ xã hội chủ nghĩa ở Việt Nam được vận hành thông qua:',
+        options: [
+          'Nhà nước và cả hệ thống chính trị',
+          'Riêng các cơ quan hành pháp ở trung ương',
+          'Các tổ chức phi chính phủ và hiệp hội nghề nghiệp',
+          'Các đơn vị kinh tế tư nhân và tập thể'
+        ],
+        correct: 0, // A
+        explanation: 'Thiết chế thực hiện dân chủ ở Việt Nam vận hành thông qua Nhà nước và toàn bộ hệ thống chính trị.'
+      },
+      {
+        id: 4,
+        round: 1,
+        question: 'Việc thực thi dân chủ xã hội chủ nghĩa ở Việt Nam đặt dưới sự lãnh đạo của Đảng Cộng sản Việt Nam thể hiện đặc trưng chính trị nào?',
+        options: [
+          'Đa nguyên chính trị, đa đảng đối lập',
+          'Nhất nguyên chính trị',
+          'Tam quyền phân lập tuyệt đối',
+          'Liên minh đa đảng cầm quyền'
+        ],
+        correct: 1, // B
+        explanation: 'Nền dân chủ XHCN ở Việt Nam do Đảng Cộng sản Việt Nam lãnh đạo, thực hiện chế độ nhất nguyên chính trị.'
+      },
+      {
+        id: 5,
+        round: 1,
+        question: 'Theo quan điểm về bản chất nền dân chủ XHCN ở Việt Nam, dân chủ là mục tiêu của chế độ XHCN được thể hiện qua mục tiêu tổng quát nào?',
+        options: [
+          'Dân giàu, nước mạnh, dân chủ, công bằng, văn minh',
+          'Độc lập, tự do, hạnh phúc, hội nhập, phát triển',
+          'Công nghiệp hóa, hiện đại hóa, toàn cầu hóa',
+          'Kinh tế thị trường, mở cửa, tự do hóa thương mại'
+        ],
+        correct: 0, // A
+        explanation: 'Dân chủ là mục tiêu tổng quát của chế độ XHCN ở Việt Nam: "Dân giàu, nước mạnh, dân chủ, công bằng, văn minh".'
+      },
+
+      // VÒNG 2 (Câu 6–10)
+      {
+        id: 6,
+        round: 2,
+        question: 'Trong bản chất của nền dân chủ XHCN ở Việt Nam, vai trò "động lực" của dân chủ được hiểu là gì?',
+        options: [
+          'Bảo đảm quyền lực thuộc về giai cấp tư sản',
+          'Phát huy sức mạnh của nhân dân, của dân tộc trong xây dựng CNXH',
+          'Thay thế hoàn toàn vai trò quản lý của pháp luật',
+          'Giảm bớt vai trò giám sát của các tổ chức chính trị - xã hội'
+        ],
+        correct: 1, // B
+        explanation: 'Dân chủ là động lực để xây dựng CNXH thông qua việc phát huy sức mạnh của nhân dân, của toàn dân tộc.'
+      },
+      {
+        id: 7,
+        round: 2,
+        question: 'Theo quan điểm của Đảng Cộng sản Việt Nam, thực hiện dân chủ phải luôn gắn liền với yếu tố nào để kiểm soát quyền lực?',
+        options: [
+          'Phong tục, tập quán địa phương',
+          'Kỷ cương, kỷ luật, thể chế hóa bằng pháp luật và được pháp luật bảo đảm',
+          'Cơ chế tự điều tiết của thị trường',
+          'Ý chí chủ quan của người đứng đầu cơ quan'
+        ],
+        correct: 1, // B
+        explanation: 'Dân chủ phải gắn liền với kỷ cương, kỷ luật, được thể chế hóa bằng pháp luật và pháp luật bảo đảm nhằm kiểm soát quyền lực.'
+      },
+      {
+        id: 8,
+        round: 2,
+        question: 'Trong Nhà nước pháp quyền XHCN Việt Nam, quyền lực nhà nước được tổ chức theo nguyên tắc nào?',
+        options: [
+          'Phân chia độc lập hoàn toàn giữa lập pháp, hành pháp và tư pháp',
+          'Tập trung tuyệt đối vào cơ quan hành pháp',
+          'Thống nhất, có sự phân công rành mạch, phối hợp chặt chẽ và tăng cường kiểm soát quyền lực',
+          'Giao toàn quyền quyết định cho chính quyền địa phương'
+        ],
+        correct: 2, // C
+        explanation: 'Quyền lực nhà nước ở Việt Nam là thống nhất, có sự phân công rành mạch, phối hợp chặt chẽ và tăng cường kiểm soát quyền lực nhà nước.'
+      },
+      {
+        id: 9,
+        round: 2,
+        question: 'Trong các đặc điểm của Nhà nước pháp quyền XHCN ở Việt Nam, yếu tố nào được đặt ở vị trí tối thượng để điều chỉnh các quan hệ xã hội?',
+        options: [
+          'Pháp luật',
+          'Quy chế nội bộ',
+          'Dư luận xã hội',
+          'Hương ước'
+        ],
+        correct: 0, // A
+        explanation: 'Trong Nhà nước pháp quyền XHCN, pháp luật được đặt ở vị trí tối thượng để điều chỉnh các quan hệ xã hội.'
+      },
+      {
+        id: 10,
+        round: 2,
+        question: 'Nhà nước pháp quyền XHCN Việt Nam coi yếu tố nào là chủ thể, là trung tâm của sự phát triển?',
+        options: [
+          'Doanh nghiệp',
+          'Con người',
+          'Thị trường',
+          'Công nghệ'
+        ],
+        correct: 1, // B
+        explanation: 'Nhà nước pháp quyền XHCN Việt Nam tôn trọng quyền con người, coi con người là chủ thể, là trung tâm của sự phát triển.'
+      },
+
+      // VÒNG 3 (Câu 11–15)
+      {
+        id: 11,
+        round: 3,
+        question: 'Điều kiện đặc biệt nào sau đây KHÔNG phải là xuất phát điểm khi phát triển nền dân chủ XHCN ở Việt Nam?',
+        options: [
+          'Nền kinh tế nông nghiệp lạc hậu, sản xuất nhỏ là chủ yếu',
+          'Cơ cấu xã hội chủ yếu là nông dân, trình độ dân trí thấp',
+          'Tàn dư phong kiến, thực dân nặng nề và chiến tranh kéo dài',
+          'Kế thừa sẵn nền đại công nghiệp tư bản phát triển cao'
+        ],
+        correct: 3, // D
+        explanation: 'Việt Nam phát triển nền dân chủ XHCN từ xuất phát điểm nông nghiệp lạc hậu, sản xuất nhỏ, dân trí thấp, tàn dư phong kiến – thực dân nặng nề và chiến tranh kéo dài.'
+      },
+      {
+        id: 12,
+        round: 3,
+        question: 'Hiện nay, các điều kiện đảm bảo để người dân thực hiện quyền dân chủ ở Việt Nam còn hạn chế ở nhóm yếu tố nào?',
+        options: [
+          'Dân số, dân cư, dân tộc, dân vận',
+          'Dân sinh, dân trí, dân khí, dân quyền',
+          'Dân giàu, dân mạnh, dân chủ, dân lập',
+          'Dân sự, dân luật, dân biểu, dân ý'
+        ],
+        correct: 1, // B
+        explanation: 'Các điều kiện đảm bảo quyền dân chủ của người dân còn hạn chế bao gồm: dân sinh, dân trí, dân khí và dân quyền.'
+      },
+      {
+        id: 13,
+        round: 3,
+        question: 'Nhóm biểu hiện tiêu cực nào đang có xu hướng gia tăng và là hạn chế lớn của nền dân chủ XHCN ở Việt Nam hiện nay?',
+        options: [
+          'Đô thị hóa nhanh, già hóa dân số, dịch chuyển lao động',
+          'Tham nhũng, lợi ích nhóm, tư duy nhiệm kỳ, hoàng hôn nhiệm kỳ, gia đình trị',
+          'Cạnh tranh thị trường, chuyển đổi số, tự động hóa sản xuất',
+          'Tăng trưởng nóng, lạm phát chi phí đẩy, nhập siêu'
+        ],
+        correct: 1, // B
+        explanation: 'Những hạn chế có xu hướng gia tăng gồm: "tham nhũng", "lợi ích nhóm", "tư duy nhiệm kỳ", "hoàng hôn nhiệm kỳ", "gia đình trị".'
+      },
+      {
+        id: 14,
+        round: 3,
+        question: 'Để phát huy nền dân chủ XHCN ở Việt Nam, cần xây dựng đội ngũ cán bộ, đảng viên, công chức, viên chức đạt tiêu chuẩn nào?',
+        options: [
+          'Có đức, có tài (vừa "hồng", vừa "chuyên")',
+          'Giỏi chuyên môn, không cần quan tâm chính trị',
+          'Ưu tiên thâm niên công tác hơn năng lực thực tiễn',
+          'Chỉ tập trung vào kỹ năng quản lý hành chính'
+        ],
+        correct: 0, // A
+        explanation: 'Một trong những giải pháp cốt lõi là xây dựng đội ngũ cán bộ, đảng viên, công chức, viên chức có đức, có tài (vừa hồng vừa chuyên).'
+      },
+      {
+        id: 15,
+        round: 3,
+        question: 'Nội dung nào sau đây là một trong những giải pháp quan trọng để phát huy nền dân chủ XHCN ở Việt Nam?',
+        options: [
+          'Thực hiện đa nguyên chính trị để tăng tính cạnh tranh',
+          'Cải cách thể chế và phương thức hoạt động của Nhà nước; hoàn thiện hệ thống pháp luật bảo đảm dân chủ và hội nhập quốc tế',
+          'Xóa bỏ hoàn toàn hình thức dân chủ gián tiếp',
+          'Hạn chế sự giám sát của nhân dân đối với hoạt động của bộ máy nhà nước'
+        ],
+        correct: 1, // B
+        explanation: 'Phát huy nền dân chủ XHCN gắn với cải cách thể chế, phương thức hoạt động của Nhà nước và bổ sung, hoàn thiện hệ thống pháp luật bảo đảm dân chủ và hội nhập quốc tế.'
+      }
+    ];
+
+    const ROUND_INFO = {
+      1: {
+        name: 'Vòng 1: Khởi nguồn & Nền tảng',
+        points: 100,
+      },
+      2: {
+        name: 'Vòng 2: Trạm Kiểm soát Quyền lực',
+        points: 200,
+      },
+      3: {
+        name: 'Vòng 3: Đấu Boss "Quan liêu & Lợi ích nhóm"',
+        points: 300,
+      }
+    };
+
+    const LETTERS = ['A', 'B', 'C', 'D'];
+
+    /**
+     * =========================================================================
+     * 2. WEB AUDIO API SOUND SYNTHESIZER (NO EXTERNAL MP3)
+     * =========================================================================
+     */
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            audioCtx = new AudioContextClass();
+          }
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        return audioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function playTone(freq, duration, type = 'sine', volume = 0.12, delay = 0) {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+
+      try {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+
+        gain.gain.setValueAtTime(0.001, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(volume, ctx.currentTime + delay + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + duration + 0.02);
+      } catch (e) {
+        // Ignore audio errors gracefully
+      }
+    }
+
+    const SFX = {
+      correct: () => {
+        playTone(523.25, 0.14, 'triangle', 0.14, 0);     // C5
+        playTone(659.25, 0.18, 'triangle', 0.14, 0.1);   // E5
+        playTone(783.99, 0.24, 'triangle', 0.12, 0.2);   // G5
+      },
+      wrong: () => {
+        playTone(260, 0.18, 'sawtooth', 0.08, 0);
+        playTone(200, 0.28, 'sawtooth', 0.08, 0.15);
+      },
+      card: () => {
+        playTone(587.33, 0.12, 'sine', 0.12, 0);
+        playTone(880, 0.2, 'sine', 0.12, 0.09);
+      },
+      roundUp: () => {
+        playTone(440, 0.12, 'triangle', 0.13, 0);
+        playTone(554.37, 0.12, 'triangle', 0.13, 0.1);
+        playTone(659.25, 0.16, 'triangle', 0.13, 0.2);
+        playTone(880, 0.3, 'triangle', 0.14, 0.32);
+      },
+      victory: () => {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, idx) => playTone(n, 0.24, 'triangle', 0.14, idx * 0.11));
+      }
+    };
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+      document.getElementById('sound-label').textContent = soundEnabled ? 'Âm thanh: Bật' : 'Âm thanh: Tắt';
+      if (soundEnabled) playTone(660, 0.1, 'sine', 0.08);
+    }
+
+    /**
+     * =========================================================================
+     * 3. GAME STATE
+     * =========================================================================
+     */
+    let gameState = {
+      questions: [],
+      currentIndex: 0,
+      score: 0,
+      correctCount: 0,
+      streak: 0,
+      maxStreak: 0,
+      bossHp: 100,
+      timeLeft: 30,
+      timerId: null,
+      isPaused: false,
+      answered: false,
+      x2Active: false,
+      usedCards: {
+        c5050: false,
+        poll: false,
+        x2: false
+      },
+      history: [] // { questionObj, chosenIndex, isCorrect, timedOut }
+    };
+
+    /**
+     * =========================================================================
+     * 4. CORE GAME FLOW
+     * =========================================================================
+     */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startGame(forceShuffle = null) {
+      const shouldShuffle = forceShuffle !== null
+        ? forceShuffle
+        : document.getElementById('chk-shuffle-start').checked;
+
+      gameState = {
+        questions: shouldShuffle ? shuffleArray(BASE_QUESTIONS) : [...BASE_QUESTIONS],
+        currentIndex: 0,
+        score: 0,
+        correctCount: 0,
+        streak: 0,
+        maxStreak: 0,
+        bossHp: 100,
+        timeLeft: 30,
+        timerId: null,
+        isPaused: false,
+        answered: false,
+        x2Active: false,
+        usedCards: { c5050: false, poll: false, x2: false },
+        history: []
+      };
+
+      // Switch screens
+      document.getElementById('screen-welcome').classList.add('hidden');
+      document.getElementById('screen-result').classList.add('hidden');
+      document.getElementById('screen-quiz').classList.remove('hidden');
+      document.getElementById('btn-home').classList.remove('hidden');
+      document.getElementById('btn-home').classList.add('flex');
+
+      resetCardButtonsUI();
+      updateScoreAndStreakUI();
+      renderQuestion();
+    }
+
+    function replayGame(shuffle) {
+      startGame(shuffle);
+    }
+
+    function getCurrentRoundByIndex(idx) {
+      if (idx < 5) return 1;
+      if (idx < 10) return 2;
+      return 3;
+    }
+
+    function renderQuestion() {
+      clearInterval(gameState.timerId);
+      gameState.answered = false;
+      gameState.x2Active = false;
+      gameState.isPaused = false;
+      gameState.timeLeft = 30;
+
+      const idx = gameState.currentIndex;
+      const q = gameState.questions[idx];
+      const currentRound = getCurrentRoundByIndex(idx);
+      const roundMeta = ROUND_INFO[currentRound];
+
+      // Update Locks & Progress
+      updateLocksUI(currentRound);
+      document.getElementById('round-title-label').textContent = roundMeta.name;
+      document.getElementById('question-counter').textContent = `Câu ${idx + 1} / ${gameState.questions.length}`;
+      document.getElementById('progress-bar').style.width = `${((idx + 1) / gameState.questions.length) * 100}%`;
+      document.getElementById('q-points-badge').textContent = `+${roundMeta.points} điểm`;
+
+      // Boss Panel visibility
+      const bossPanel = document.getElementById('boss-panel');
+      if (currentRound === 3) {
+        bossPanel.classList.remove('hidden');
+        updateBossUI();
+      } else {
+        bossPanel.classList.add('hidden');
+      }
+
+      // Reset overlays & panels
+      document.getElementById('pause-overlay').classList.add('hidden');
+      document.getElementById('btn-pause').textContent = '⏸️ Tạm dừng';
+      document.getElementById('poll-container').classList.add('hidden');
+      document.getElementById('feedback-box').classList.add('hidden');
+      document.getElementById('x2-active-badge').classList.add('hidden');
+      document.getElementById('x2-active-badge').classList.remove('inline-flex');
+
+      // Render question text
+      document.getElementById('question-text').textContent = `Câu ${idx + 1}: ${q.question}`;
+
+      // Render options
+      const grid = document.getElementById('options-grid');
+      grid.innerHTML = '';
+      q.options.forEach((optText, optIdx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = `opt-btn-${optIdx}`;
+        btn.className = 'option-btn w-full text-left p-4 rounded-2xl border-2 border-mint/80 bg-white flex items-start gap-3.5 cursor-pointer';
+        btn.onclick = () => handleAnswer(optIdx);
+
+        btn.innerHTML = `
+          <span class="w-8 h-8 rounded-xl bg-mint-pale text-sage-dark font-extrabold text-sm flex items-center justify-center shrink-0 mt-0.5 border border-mint">
+            ${LETTERS[optIdx]}
+          </span>
+          <span class="text-sm sm:text-base font-medium text-ink leading-snug pt-0.5">${optText}</span>
+        `;
+        grid.appendChild(btn);
+      });
+
+      // Enable unused cards for this question
+      refreshCardInteractivity();
+
+      // Start countdown
+      updateTimerUI();
+      startTimer();
+    }
+
+    function startTimer() {
+      clearInterval(gameState.timerId);
+      gameState.timerId = setInterval(() => {
+        if (gameState.isPaused || gameState.answered) return;
+        gameState.timeLeft--;
+        updateTimerUI();
+
+        if (gameState.timeLeft <= 0) {
+          clearInterval(gameState.timerId);
+          handleAnswer(-1, true); // Timeout
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      const display = document.getElementById('timer-display');
+      const box = document.getElementById('timer-box');
+      display.textContent = `${gameState.timeLeft}s`;
+
+      if (gameState.timeLeft <= 8) {
+        box.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-50 border border-wrong text-wrong font-extrabold text-sm min-w-[82px] justify-center';
+      } else {
+        box.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-canvas border border-mint font-bold text-sm text-ink min-w-[82px] justify-center';
+      }
+    }
+
+    function togglePause() {
+      if (gameState.answered) return;
+      gameState.isPaused = !gameState.isPaused;
+      const overlay = document.getElementById('pause-overlay');
+      const btn = document.getElementById('btn-pause');
+
+      if (gameState.isPaused) {
+        overlay.classList.remove('hidden');
+        btn.textContent = '▶️ Tiếp tục';
+      } else {
+        overlay.classList.add('hidden');
+        btn.textContent = '⏸️ Tạm dừng';
+      }
+    }
+
+    function handleAnswer(chosenIdx, timedOut = false) {
+      if (gameState.answered) return;
+      gameState.answered = true;
+      clearInterval(gameState.timerId);
+
+      const idx = gameState.currentIndex;
+      const q = gameState.questions[idx];
+      const currentRound = getCurrentRoundByIndex(idx);
+      const basePoints = ROUND_INFO[currentRound].points;
+      const isCorrect = !timedOut && chosenIdx === q.correct;
+
+      // Disable all options & cards
+      for (let i = 0; i < 4; i++) {
+        const b = document.getElementById(`opt-btn-${i}`);
+        if (b) b.disabled = true;
+      }
+      refreshCardInteractivity();
+
+      // Highlight options
+      const correctBtn = document.getElementById(`opt-btn-${q.correct}`);
+      if (correctBtn) {
+        correctBtn.classList.remove('border-mint/80', 'bg-white');
+        correctBtn.classList.add('border-correct', 'bg-green-50');
+      }
+
+      if (!isCorrect && chosenIdx >= 0) {
+        const wrongBtn = document.getElementById(`opt-btn-${chosenIdx}`);
+        if (wrongBtn) {
+          wrongBtn.classList.remove('border-mint/80', 'bg-white');
+          wrongBtn.classList.add('border-wrong', 'bg-red-50');
+        }
+      }
+
+      // Calculate score, streak & boss HP
+      let pointDeltaText = '';
+      if (isCorrect) {
+        const earned = gameState.x2Active ? basePoints * 2 : basePoints;
+        gameState.score += earned;
+        gameState.correctCount++;
+        gameState.streak++;
+        if (gameState.streak > gameState.maxStreak) gameState.maxStreak = gameState.streak;
+        pointDeltaText = `+${earned} điểm`;
+        SFX.correct();
+
+        // Damage Boss in Round 3
+        if (currentRound === 3) {
+          gameState.bossHp = Math.max(0, gameState.bossHp - 20);
+          updateBossUI(true);
+        }
+      } else {
+        gameState.streak = 0;
+        if (gameState.x2Active) {
+          const penalty = Math.round(basePoints * 0.5);
+          gameState.score = Math.max(0, gameState.score - penalty);
+          pointDeltaText = `-${penalty} điểm (Phạt x2)`;
+        } else {
+          pointDeltaText = '+0 điểm';
+        }
+        SFX.wrong();
+      }
+
+      updateScoreAndStreakUI();
+
+      // Save to history
+      gameState.history.push({
+        questionObj: q,
+        displayNumber: idx + 1,
+        chosenIndex: chosenIdx,
+        isCorrect,
+        timedOut
+      });
+
+      // Show Feedback Box
+      const fbBox = document.getElementById('feedback-box');
+      const fbIcon = document.getElementById('feedback-icon');
+      const fbTitle = document.getElementById('feedback-title');
+      const fbExp = document.getElementById('feedback-explanation');
+
+      fbBox.classList.remove('hidden', 'bg-green-50', 'border-correct/40', 'bg-red-50', 'border-wrong/40');
+      if (isCorrect) {
+        fbBox.classList.add('bg-green-50', 'border-correct/40');
+        fbIcon.textContent = '✅';
+        fbTitle.className = 'font-extrabold text-base mb-1 text-correct';
+        fbTitle.textContent = `Chính xác! (${pointDeltaText})`;
+      } else {
+        fbBox.classList.add('bg-red-50', 'border-wrong/40');
+        fbIcon.textContent = timedOut ? '⏰' : '❌';
+        fbTitle.className = 'font-extrabold text-base mb-1 text-wrong';
+        fbTitle.textContent = timedOut
+          ? `Hết thời gian! Đáp án đúng là ${LETTERS[q.correct]} (${pointDeltaText})`
+          : `Chưa chính xác! Đáp án đúng là ${LETTERS[q.correct]} (${pointDeltaText})`;
+      }
+
+      fbExp.textContent = q.explanation;
+      document.getElementById('btn-next-text').textContent =
+        idx === gameState.questions.length - 1 ? 'Xem kết quả chiến dịch' : 'Câu tiếp theo';
+    }
+
+    function nextQuestion() {
+      const nextIdx = gameState.currentIndex + 1;
+
+      // End of game?
+      if (nextIdx >= gameState.questions.length) {
+        showResultScreen();
+        return;
+      }
+
+      // Check round transition (after Q5 -> Round 2, after Q10 -> Round 3)
+      const prevRound = getCurrentRoundByIndex(gameState.currentIndex);
+      const nextRound = getCurrentRoundByIndex(nextIdx);
+      gameState.currentIndex = nextIdx;
+
+      if (nextRound > prevRound) {
+        SFX.roundUp();
+        openRoundModal(nextRound);
+      } else {
+        renderQuestion();
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 5. SPECIAL CARDS (THẺ ĐẶC QUYỀN)
+     * =========================================================================
+     */
+    function useCard5050() {
+      if (gameState.usedCards.c5050 || gameState.answered || gameState.isPaused) return;
+      gameState.usedCards.c5050 = true;
+      SFX.card();
+
+      const q = gameState.questions[gameState.currentIndex];
+      const wrongIndices = [0, 1, 2, 3].filter(i => i !== q.correct);
+      const toHide = shuffleArray(wrongIndices).slice(0, 2);
+
+      toHide.forEach(i => {
+        const btn = document.getElementById(`opt-btn-${i}`);
+        if (btn) {
+          btn.disabled = true;
+          btn.classList.add('opacity-25', 'line-through', 'pointer-events-none');
+        }
+      });
+
+      refreshCardInteractivity();
+    }
+
+    function useCardPoll() {
+      if (gameState.usedCards.poll || gameState.answered || gameState.isPaused) return;
+      gameState.usedCards.poll = true;
+      SFX.card();
+
+      const q = gameState.questions[gameState.currentIndex];
+      // Generate realistic audience percentages favoring the correct answer (55% - 76%)
+      const correctPct = Math.floor(Math.random() * 22) + 55;
+      let remaining = 100 - correctPct;
+      const pcts = [0, 0, 0, 0];
+      pcts[q.correct] = correctPct;
+
+      const wrongIndices = [0, 1, 2, 3].filter(i => i !== q.correct);
+      wrongIndices.forEach((wIdx, pos) => {
+        if (pos === wrongIndices.length - 1) {
+          pcts[wIdx] = remaining;
+        } else {
+          const val = Math.floor(Math.random() * (remaining + 1) * 0.65);
+          pcts[wIdx] = val;
+          remaining -= val;
+        }
+      });
+
+      const pollBars = document.getElementById('poll-bars');
+      pollBars.innerHTML = pcts.map((p, i) => `
+        <div class="flex flex-col items-center h-full justify-end">
+          <span class="text-xs font-extrabold text-sage-dark mb-1">${p}%</span>
+          <div class="w-full max-w-[44px] bg-mint-pale rounded-t-xl overflow-hidden flex items-end h-20">
+            <div class="w-full bg-sage rounded-t-xl transition-all duration-500" style="height: ${Math.max(8, p)}%"></div>
+          </div>
+          <span class="text-xs font-bold text-ink mt-1.5">${LETTERS[i]}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('poll-container').classList.remove('hidden');
+      refreshCardInteractivity();
+    }
+
+    function useCardX2() {
+      if (gameState.usedCards.x2 || gameState.answered || gameState.isPaused) return;
+      gameState.usedCards.x2 = true;
+      gameState.x2Active = true;
+      SFX.card();
+
+      const badge = document.getElementById('x2-active-badge');
+      badge.classList.remove('hidden');
+      badge.classList.add('inline-flex');
+
+      refreshCardInteractivity();
+    }
+
+    function resetCardButtonsUI() {
+      ['card-5050', 'card-poll', 'card-x2'].forEach(id => {
+        const el = document.getElementById(id);
+        el.disabled = false;
+        el.classList.remove('opacity-40', 'cursor-not-allowed', 'bg-canvas');
+        el.classList.add('bg-white');
+      });
+    }
+
+    function refreshCardInteractivity() {
+      const map = [
+        { id: 'card-5050', used: gameState.usedCards.c5050 },
+        { id: 'card-poll', used: gameState.usedCards.poll },
+        { id: 'card-x2', used: gameState.usedCards.x2 }
+      ];
+      map.forEach(item => {
+        const el = document.getElementById(item.id);
+        const shouldDisable = item.used || gameState.answered;
+        el.disabled = shouldDisable;
+        if (item.used) {
+          el.classList.add('opacity-40', 'cursor-not-allowed', 'bg-canvas');
+          el.classList.remove('bg-white');
+        }
+      });
+    }
+
+    /**
+     * =========================================================================
+     * 6. UI HELPERS (LOCKS, SCORE, BOSS, MODALS)
+     * =========================================================================
+     */
+    function updateLocksUI(currentRound) {
+      for (let r = 1; r <= 3; r++) {
+        const el = document.getElementById(`lock-${r}`);
+        const icon = el.querySelector('.lock-icon');
+        if (r < currentRound) {
+          el.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border border-correct/40 bg-green-50 text-correct';
+          icon.textContent = '🔓';
+        } else if (r === currentRound) {
+          el.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border border-sage bg-sage text-white shadow-sm';
+          icon.textContent = r === 3 ? '⚔️' : '🔑';
+        } else {
+          el.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border border-mint bg-canvas text-ink/50';
+          icon.textContent = '🔒';
+        }
+      }
+    }
+
+    function updateScoreAndStreakUI() {
+      document.getElementById('score-display').textContent = gameState.score;
+      const streakBadge = document.getElementById('streak-badge');
+      if (gameState.streak >= 2) {
+        streakBadge.classList.remove('hidden');
+        streakBadge.classList.add('flex');
+        document.getElementById('streak-text').textContent = `Chuỗi ${gameState.streak}`;
+      } else {
+        streakBadge.classList.add('hidden');
+        streakBadge.classList.remove('flex');
+      }
+    }
+
+    function updateBossUI(hitEffect = false) {
+      document.getElementById('boss-hp-text').textContent = `${gameState.bossHp}% HP`;
+      document.getElementById('boss-hp-bar').style.width = `${gameState.bossHp}%`;
+      if (hitEffect) {
+        const panel = document.getElementById('boss-panel');
+        panel.classList.remove('animate-boss-hit');
+        void panel.offsetWidth; // trigger reflow
+        panel.classList.add('animate-boss-hit');
+      }
+    }
+
+    function openRoundModal(nextRound) {
+      const modal = document.getElementById('modal-round');
+      const icon = document.getElementById('modal-round-icon');
+      const badge = document.getElementById('modal-round-badge');
+      const title = document.getElementById('modal-round-title');
+      const desc = document.getElementById('modal-round-desc');
+
+      if (nextRound === 2) {
+        icon.textContent = '🔓';
+        badge.textContent = 'ĐÃ MỞ KHÓA TẦNG 1';
+        title.textContent = 'Tiến vào Vòng 2: Trạm Kiểm soát Quyền lực';
+        desc.textContent = 'Mức thưởng tăng lên +200 điểm/câu! Hãy sẵn sàng giải mã các nguyên tắc của Nhà nước pháp quyền XHCN Việt Nam.';
+      } else {
+        icon.textContent = '⚔️';
+        badge.textContent = 'ĐÃ MỞ KHÓA TẦNG 2 • CẢNH BÁO BOSS';
+        title.textContent = 'Vòng 3: Đấu Boss "Quan liêu & Lợi ích nhóm"';
+        desc.textContent = 'Mức thưởng đạt đỉnh +300 điểm/câu! Mỗi câu trả lời đúng sẽ gây 20% sát thương trực tiếp lên Boss.';
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function closeRoundModal() {
+      document.getElementById('modal-round').classList.add('hidden');
+      renderQuestion();
+    }
+
+    function showConfirmHome() {
+      gameState.isPaused = true;
+      document.getElementById('modal-home').classList.remove('hidden');
+    }
+
+    function closeConfirmHome() {
+      document.getElementById('modal-home').classList.add('hidden');
+      if (!gameState.answered) {
+        gameState.isPaused = false;
+      }
+    }
+
+    function goHome() {
+      clearInterval(gameState.timerId);
+      document.getElementById('modal-home').classList.add('hidden');
+      document.getElementById('screen-quiz').classList.add('hidden');
+      document.getElementById('screen-result').classList.add('hidden');
+      document.getElementById('screen-welcome').classList.remove('hidden');
+      document.getElementById('btn-home').classList.add('hidden');
+      document.getElementById('btn-home').classList.remove('flex');
+    }
+
+    /**
+     * =========================================================================
+     * 7. RESULT SCREEN & ANSWER REVIEW
+     * =========================================================================
+     */
+    function showResultScreen() {
+      clearInterval(gameState.timerId);
+      SFX.victory();
+
+      document.getElementById('screen-quiz').classList.add('hidden');
+      document.getElementById('screen-result').classList.remove('hidden');
+
+      const total = gameState.questions.length;
+      const accuracy = Math.round((gameState.correctCount / total) * 100);
+      const wrongCount = total - gameState.correctCount;
+
+      // Determine rank
+      let rank = 'Thực tập sinh Công dân';
+      let trophy = '🌱';
+      let subtitle = 'Hãy xem lại phần giải thích bên dưới và thử sức lại để mở khóa trọn vẹn Hòm phiếu nhé!';
+
+      if (accuracy >= 90) {
+        rank = 'Công dân Xuất sắc';
+        trophy = '🏆';
+        subtitle = 'Xuất sắc! Bạn đã giải mã hoàn toàn Hòm phiếu Tương lai và hạ gục Boss Quan liêu!';
+      } else if (accuracy >= 70) {
+        rank = 'Chiến sĩ Dân chủ';
+        trophy = '🎖️';
+        subtitle = 'Rất ấn tượng! Bạn nắm vững các nguyên tắc cốt lõi về thực thi dân chủ XHCN ở Việt Nam.';
+      } else if (accuracy >= 50) {
+        rank = 'Cán bộ Tiềm năng';
+        trophy = '🛡️';
+        subtitle = 'Khá tốt! Ôn lại một vài câu chưa đúng để đạt điểm tuyệt đối ở lượt sau nhé.';
+      }
+
+      document.getElementById('result-trophy').textContent = trophy;
+      document.getElementById('result-rank').textContent = rank;
+      document.getElementById('result-subtitle').textContent = subtitle;
+
+      document.getElementById('res-score').textContent = gameState.score;
+      document.getElementById('res-correct').textContent = `${gameState.correctCount}/${total}`;
+      document.getElementById('res-accuracy').textContent = `${accuracy}%`;
+      document.getElementById('res-streak').textContent = `${gameState.maxStreak} 🔥`;
+      document.getElementById('wrong-count-label').textContent = wrongCount;
+
+      renderReview('all');
+    }
+
+    function renderReview(filterType) {
+      const btnAll = document.getElementById('filter-all');
+      const btnWrong = document.getElementById('filter-wrong');
+
+      if (filterType === 'all') {
+        btnAll.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-sage text-white transition';
+        btnWrong.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-ink/75 hover:text-ink transition';
+      } else {
+        btnWrong.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-sage text-white transition';
+        btnAll.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-ink/75 hover:text-ink transition';
+      }
+
+      const list = document.getElementById('review-list');
+      const items = filterType === 'wrong'
+        ? gameState.history.filter(h => !h.isCorrect)
+        : gameState.history;
+
+      if (items.length === 0) {
+        list.innerHTML = `
+          <div class="p-6 rounded-2xl bg-green-50 border border-correct/30 text-center text-correct font-bold text-sm">
+            🎉 Tuyệt vời! Bạn không làm sai câu nào!
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = items.map(item => {
+        const q = item.questionObj;
+        const userChoiceText = item.timedOut
+          ? 'Hết thời gian (Chưa chọn)'
+          : `${LETTERS[item.chosenIndex]}. ${q.options[item.chosenIndex]}`;
+        const correctText = `${LETTERS[q.correct]}. ${q.options[q.correct]}`;
+
+        return `
+          <div class="p-4 rounded-2xl border ${item.isCorrect ? 'border-mint bg-canvas' : 'border-wrong/35 bg-red-50/40'}">
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-lg ${item.isCorrect ? 'bg-green-100 text-correct' : 'bg-red-100 text-wrong'}">
+                ${item.isCorrect ? '✅ Đúng' : '❌ Sai'} • Câu ${item.displayNumber}
+              </span>
+            </div>
+            <p class="font-bold text-sm sm:text-base text-ink mb-2">${q.question}</p>
+            <div class="text-xs sm:text-sm space-y-1 mb-2">
+              <div class="${item.isCorrect ? 'text-correct font-semibold' : 'text-wrong font-semibold'}">
+                Bạn chọn: ${userChoiceText}
+              </div>
+              ${!item.isCorrect ? `<div class="text-correct font-semibold">Đáp án đúng: ${correctText}</div>` : ''}
+            </div>
+            <p class="text-xs text-ink/80 bg-white/80 p-2.5 rounded-xl border border-mint/50">
+              <strong>Giải thích:</strong> ${q.explanation}
+            </p>
+          </div>
+        `;
+      }).join('');
+    }
+  </script>
+</body>
+</html>
